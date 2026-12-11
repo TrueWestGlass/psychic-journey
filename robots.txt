@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://truewestglass.com/sitemap.xml
+Sitemap: https://www.truewestglass.com/sitemap.xml
