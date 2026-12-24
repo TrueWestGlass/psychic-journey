@@ -1245,6 +1245,24 @@ footer{background:var(--ink-deep);color:var(--ink-fg)}
   }
   go(1,false);
   var TO=['info','truewestglass.com'].join(String.fromCharCode(64)), ENDPOINT='https://formsubmit.co/ajax/'+TO;
+  /* Requests go to the FieldApp first, which emails the office. If it can't be reached, or couldn't send that
+     email, the request also goes by email through FormSubmit as before, so none are lost. */
+  var APP='https://app.coastalautomatics.com/api/website/36c612bc-4f95-4427-aa17-30816f3029e1';
+  function newId(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,function(){ return Math.floor(Math.random()*16).toString(16); }); }
+  var sendId=newId();
+  function toApp(a){ return new Promise(function(ready){
+    var timer=setTimeout(function(){ ready('no'); },12000);
+    fetch(APP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)})
+      .then(function(r){ return r.ok?r.json():{}; }).then(function(j){ ready(j.ok?(j.notified?'told':'saved'):'no'); })
+      .catch(function(){ ready('no'); }).then(function(){ clearTimeout(timer); });
+  }); }
+  function byEmail(payload){
+    return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+        var m=String(d.message||''); if(/activat/i.test(m)) throw {activate:true};
+        if(!r.ok || String(d.success)==='false') throw {reason:m||('status '+r.status)}; }); });
+  }
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var q=collect(); if(!q) return;
@@ -1253,11 +1271,11 @@ footer{background:var(--ink-deep);color:var(--ink-fg)}
       _subject:'Quote request: '+q.service+' – '+q.city, _template:'table', _captcha:'false'};
     if(q.email) payload._replyto=q.email;
     btn.disabled=true; say('Sending…');
-    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
-      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
-        var m=String(d.message||''); if(/activat/i.test(m)) throw {activate:true};
-        if(!r.ok || String(d.success)==='false') throw {reason:m||('status '+r.status)}; }); })
-      .then(done)
+    var repair=q.service==='Repair or service', board=q.service==='Emergency board-up';
+    toApp({id:sendId,site:'TrueWest Glass',kind:repair||board?'service':'quote',issue:q.service,urgency:board?'Emergency':pick('timeline'),
+      name:q.name,phone:q.phone,email:q.email,reach:q.reach,city:q.city,details:q.details})
+      .then(function(got){ if(got==='told') return; return byEmail(payload).catch(function(err){ if(got!=='saved') throw err; }); })
+      .then(function(){ sendId=newId(); done(); })
       .catch(function(err){
         if(err&&err.activate){ say('Almost set up: an activation email was just sent to '+TO+'. Click Activate Form in it, then send this request again.','err'); return; }
         try{ console.warn('Quote form error:', err&&err.reason?err.reason:err); }catch(x){}
