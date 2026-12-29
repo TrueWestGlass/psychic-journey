@@ -96,7 +96,7 @@
   var TO=['info','truewestglass.com'].join(String.fromCharCode(64)), ENDPOINT='https://formsubmit.co/ajax/'+TO;
   /* Requests go to the FieldApp first, which emails the office. If it can't be reached, or couldn't send that
      email, the request also goes by email through FormSubmit as before, so none are lost. */
-  var APP='https://app.coastalautomatics.com/api/website/36c612bc-4f95-4427-aa17-30816f3029e1';
+  var APP='https://app.coastalautomatics.com/api/website/2e3f8580-04e3-43ce-9468-8bf4b7fd39ca';
   function newId(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
     return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,function(){ return Math.floor(Math.random()*16).toString(16); }); }
   var sendId=newId();
@@ -123,7 +123,7 @@
     if(q.email) payload._replyto=q.email;
     btn.disabled=true; say('Sending…');
     var repair=q.service==='Repair or service', board=q.service==='Emergency board-up';
-    toApp({id:sendId,site:'TrueWest Glass',kind:repair||board?'service':'quote',issue:q.service,urgency:board?'Emergency':pick('timeline'),
+    toApp({id:sendId,kind:repair||board?'service':'quote',issue:q.service,urgency:board?'Emergency':pick('timeline'),
       name:q.name,phone:q.phone,email:q.email,reach:q.reach,city:q.city,details:q.details})
       .then(function(got){ if(got==='told') return; return byEmail(payload).catch(function(err){ if(got!=='saved') throw err; }); })
       .then(function(){ countLead(); sendId=newId(); done(); })
