@@ -369,6 +369,19 @@ footer{background:var(--ink-deep);color:var(--ink-fg)}
 .fcols .soc a:hover{color:var(--ink-fg)}
 
 /* separate pages */
+.fbase a,.priv a{text-decoration:underline;text-underline-offset:3px}
+.priv{margin:0;font-size:13px;color:var(--ink-muted)}
+.legal a[href^="tel"]{white-space:nowrap}
+.legal>*{max-width:75ch}
+.legal h2{font-size:clamp(24px,3vw,30px);margin:40px 0 12px}
+.legal h2:first-child{margin-top:0}
+.legal p,.legal ul{margin:0 0 14px;line-height:1.7}
+.legal ul{padding-left:20px;list-style:disc}
+.legal li{margin-bottom:8px}
+.legal a{overflow-wrap:anywhere}
+.legal .svc{width:100%;border-collapse:collapse;margin:6px 0 18px}
+.legal .svc th,.legal .svc td{padding:12px 14px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+.legal .svc td:first-child{font-weight:600}
 .crumbs{font-size:13px;color:var(--muted-fg)}
 .crumbs a{text-decoration:underline;text-underline-offset:3px}
 .crumbs a:hover{color:var(--foreground)}
