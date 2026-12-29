@@ -1259,6 +1259,8 @@ footer{background:var(--ink-deep);color:var(--ink-fg)}
   function newId(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
     return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,function(){ return Math.floor(Math.random()*16).toString(16); }); }
   var sendId=newId();
+  /* Tells Google Analytics that a request went through, and nothing about who sent it. It must never stop the form. */
+  function countLead(){ try{ if(window.gtag) gtag('event','generate_lead'); }catch(x){} }
   function toApp(a){ return new Promise(function(ready){
     var timer=setTimeout(function(){ ready('no'); },12000);
     fetch(APP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)})
@@ -1283,7 +1285,7 @@ footer{background:var(--ink-deep);color:var(--ink-fg)}
     toApp({id:sendId,site:'TrueWest Glass',kind:repair||board?'service':'quote',issue:q.service,urgency:board?'Emergency':pick('timeline'),
       name:q.name,phone:q.phone,email:q.email,reach:q.reach,city:q.city,details:q.details})
       .then(function(got){ if(got==='told') return; return byEmail(payload).catch(function(err){ if(got!=='saved') throw err; }); })
-      .then(function(){ sendId=newId(); done(); })
+      .then(function(){ countLead(); sendId=newId(); done(); })
       .catch(function(err){
         if(err&&err.activate){ say('Almost set up: an activation email was just sent to '+TO+'. Click Activate Form in it, then send this request again.','err'); return; }
         try{ console.warn('Quote form error:', err&&err.reason?err.reason:err); }catch(x){}
